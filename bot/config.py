@@ -1,10 +1,16 @@
 from functools import lru_cache
+from pathlib import Path
 
+from dotenv import find_dotenv, load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+load_dotenv(find_dotenv(usecwd=False))
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(extra="ignore")
 
     TELEGRAM_BOT_TOKEN: str
 
@@ -19,6 +25,12 @@ class Settings(BaseSettings):
     DATA_DIR: str = "./data"
     CHROMA_DIR: str = "./chroma_db"
     EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+    def resolve_path(self, value: str) -> Path:
+        path = Path(value)
+        if path.is_absolute():
+            return path
+        return PROJECT_ROOT / path
 
 
 @lru_cache

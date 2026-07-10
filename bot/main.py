@@ -1,7 +1,6 @@
 import logging
 
 from telegram.ext import Application, CommandHandler, MessageHandler, filters
-
 from bot.config import get_settings
 from bot.handlers import ask_command, plain_text, reindex, start
 

@@ -44,6 +44,8 @@ cp .env.example .env
 python -m bot.main
 ```
 
+`find_dotenv` поднимается от `bot/config.py` вверх и находит `.env` в корне — cwd не важен.
+
 5. В Telegram:
    - `/reindex` — построить индекс
    - `/ask Какие команды поддерживает бот?` — задать вопрос

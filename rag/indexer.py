@@ -71,7 +71,7 @@ def get_vector_store() -> Chroma:
     settings = get_settings()
     embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDING_MODEL)
     return Chroma(
-        persist_directory=settings.CHROMA_DIR,
+        persist_directory=str(settings.resolve_path(settings.CHROMA_DIR)),
         embedding_function=embeddings,
     )
 
@@ -79,12 +79,14 @@ def get_vector_store() -> Chroma:
 def build_or_update_index() -> tuple[int, int]:
     """Возвращает (число обработанных файлов, число добавленных чанков)."""
     settings = get_settings()
-    Path(settings.DATA_DIR).mkdir(parents=True, exist_ok=True)
-    Path(settings.CHROMA_DIR).mkdir(parents=True, exist_ok=True)
+    data_dir = settings.resolve_path(settings.DATA_DIR)
+    chroma_dir = settings.resolve_path(settings.CHROMA_DIR)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    chroma_dir.mkdir(parents=True, exist_ok=True)
 
     db = get_vector_store()
-    history = _load_history(settings.CHROMA_DIR)
-    source_files = _collect_source_files(settings.DATA_DIR)
+    history = _load_history(str(chroma_dir))
+    source_files = _collect_source_files(str(data_dir))
 
     processed_files = 0
     added_chunks = 0
@@ -112,5 +114,5 @@ def build_or_update_index() -> tuple[int, int]:
         }
         processed_files += 1
 
-    _save_history(settings.CHROMA_DIR, history)
+    _save_history(str(chroma_dir), history)
     return processed_files, added_chunks
